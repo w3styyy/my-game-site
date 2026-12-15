@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Игры</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Бургер-меню (ЛР12): работает на чистом CSS -->
+  <input type="checkbox" id="burger-toggle" class="burger-toggle">
+  <label for="burger-toggle" class="burger-label" aria-label="Открыть меню">☰ Меню</label>
+  <nav class="main-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">Главная</a></li>
+      <li><a href="Игры.html">Игры</a></li>
+      <li><a href="Контакты.html">Контакты</a></li>
+      <li><a href="records.html">Рекорды</a></li>
+      <li><a href="admin.html">Административная панель</a></li>
+    </ul>
+  </nav>
+  <main>
+  <h1>🎮 Каталог игр</h1>
+  <p>Нажмите «Подробнее», чтобы увидеть дополнительную информацию об игре.</p>
+  <!-- Старые статические карточки сохранены в комментарии; каталог загружается из Firestore.
+  <div class="card-container">
+    <div class="game-card">
+      <img src="img/cyberpunk.jpg" alt="Cyberpunk 2077" class="game-image">
+      <h3 class="game-title">Cyberpunk 2077</h3>
+      <p class="game-short">RPG от первого лица в мегаполисе будущего.</p>
+      <button class="details-btn">Подробнее</button>
+      <div class="details" style="display: none;">
+        <p><strong>Жанр:</strong> RPG</p>
+        <p><strong>Разработчик:</strong> CD Projekt RED</p>
+        <p><strong>Год выхода:</strong> 2020</p>
+      </div>
+    </div>
+    <div class="game-card">
+      <img src="img/hades.jpg" alt="Hades" class="game-image">
+      <h3 class="game-title">Hades</h3>
+      <p class="game-short">Динамичный roguelike о побеге из подземного мира.</p>
+      <button class="details-btn">Подробнее</button>
+      <div class="details" style="display: none;">
+        <p><strong>Жанр:</strong> Roguelike</p>
+        <p><strong>Разработчик:</strong> Supergiant Games</p>
+        <p><strong>Год выхода:</strong> 2020</p>
+      </div>
+    </div>
+    <div class="game-card">
+      <img src="img/minecraft.jpg" alt="Minecraft" class="game-image">
+      <h3 class="game-title">Minecraft</h3>
+      <p class="game-short">Песочница, в которой можно построить всё что угодно.</p>
+      <button class="details-btn">Подробнее</button>
+      <div class="details" style="display: none;">
+        <p><strong>Жанр:</strong> Sandbox</p>
+        <p><strong>Разработчик:</strong> Mojang</p>
+        <p><strong>Год выхода:</strong> 2011</p>
+      </div>
+    </div>
+    <div class="game-card">
+      <img src="img/dota2.jpg" alt="Dota 2" class="game-image">
+      <h3 class="game-title">Dota 2</h3>
+      <p class="game-short">Командная MOBA с огромным количеством героев.</p>
+      <button class="details-btn">Подробнее</button>
+      <div class="details" style="display: none;">
+        <p><strong>Жанр:</strong> MOBA</p>
+        <p><strong>Разработчик:</strong> Valve</p>
+        <p><strong>Год выхода:</strong> 2013</p>
+      </div>
+    </div>
+  </div>
+  -->
+  <section class="filters-section">
+    <h2>Поиск и фильтры</h2>
+    <div class="filters-grid">
+      <div class="filter-group"><label for="search-input">Поиск:</label><input id="search-input" type="text" placeholder="Название или жанр..."></div>
+      <div class="filter-group"><label for="genre-filter">Жанр:</label><select id="genre-filter"><option value="">Все жанры</option></select></div>
+      <div class="filter-group"><label for="rating-filter">Мин. рейтинг:</label><input id="rating-filter" type="number" min="0" max="10" step="0.5"></div>
+      <div class="filter-group"><label for="sort-filter">Сортировка:</label><select id="sort-filter"><option value="default">По умолчанию</option><option value="rating-desc">Рейтинг: по убыванию</option><option value="rating-asc">Рейтинг: по возрастанию</option><option value="title-asc">Название: А-Я</option><option value="title-desc">Название: Я-А</option></select></div>
+    </div>
+    <div class="filters-actions"><button type="button" id="reset-filters" class="reset-btn">Сбросить фильтры</button><span id="results-count" class="results-count">Найдено игр: 0</span></div>
+  </section>
+  <div class="card-container" id="games-container"><p id="loading">Загрузка игр...</p></div>
+  </main>
+
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getAuth } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzDQCgfE6sQAc9pWrE8Fv5dJBAb0w1dU0",
+      authDomain: "igrulkli.firebaseapp.com",
+      projectId: "igrulkli",
+      storageBucket: "igrulkli.firebasestorage.app",
+      messagingSenderId: "31549869917",
+      appId: "1:31549869917:web:7129718dacba993ed6e2b4",
+      measurementId: "G-26E18T0TQT"
+    };
+    const app = initializeApp(firebaseConfig);
+    window.db = getFirestore(app);
+    window.auth = getAuth(app);
+    window.firebaseConfig = firebaseConfig;
+    window.firebaseReady = true;
+  </script>
+  <script src="js/script.js"></script>
+</body>
+</html>
